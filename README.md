@@ -52,19 +52,19 @@ MyApp.DruidRepo.all(
 
 ## Guides
 
-* [Getting Started](guides/getting_started.md)
-* [Querying](guides/querying.md)
-* [Native Queries](guides/native_queries.md)
-* [Ingestion Specs](guides/ingestion_specs.md)
-* [SQL Ingestion](guides/sql_ingestion.md)
-* [Compaction](guides/compaction.md)
-* [Retention Rules](guides/retention.md)
-* [Lookups](guides/lookups.md)
-* [System Tables](guides/system_tables.md)
-* [Druid API Client](guides/druid_client.md)
-* [Telemetry](guides/telemetry.md)
-* [Testing](guides/testing.md)
-* [Upgrading](guides/upgrading.md)
+* [Getting Started](https://hexdocs.pm/ecto_druid/getting_started.html)
+* [Querying](https://hexdocs.pm/ecto_druid/querying.html)
+* [Native Queries](https://hexdocs.pm/ecto_druid/native_queries.html)
+* [Ingestion Specs](https://hexdocs.pm/ecto_druid/ingestion_specs.html)
+* [SQL Ingestion](https://hexdocs.pm/ecto_druid/sql_ingestion.html)
+* [Compaction](https://hexdocs.pm/ecto_druid/compaction.html)
+* [Retention Rules](https://hexdocs.pm/ecto_druid/retention.html)
+* [Lookups](https://hexdocs.pm/ecto_druid/lookups.html)
+* [System Tables](https://hexdocs.pm/ecto_druid/system_tables.html)
+* [Druid API Client](https://hexdocs.pm/ecto_druid/druid_client.html)
+* [Telemetry](https://hexdocs.pm/ecto_druid/telemetry.html)
+* [Testing](https://hexdocs.pm/ecto_druid/testing.html)
+* [Upgrading](https://hexdocs.pm/ecto_druid/upgrading.html)
 
 ## Example app
 

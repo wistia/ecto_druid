@@ -1,12 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.6.1 (2026-12-13)
 
 ### Added
 
 - `Ecto.Druid.Schema.spatial_dimension/2` defines a spatial dimension, which
   `Ecto.Druid.Schema.Spec.dimensions_spec/1` and `data_schema/2` add to the
   `dimensionsSpec` as `spatialDimensions`.
+
+### Fixed
+
+- The README's guide links point to HexDocs, so they work on the Hex package
+  page too.
 
 ## 0.6.0 (2026-11-22)
 
