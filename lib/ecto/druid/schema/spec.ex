@@ -132,7 +132,8 @@ defmodule Ecto.Druid.Schema.Spec do
 
   @doc """
   Builds the `dimensionsSpec` from the schema's `dimension/3` columns, in the
-  order they're defined.
+  order they're defined, and its `spatial_dimension/2` columns, as
+  `spatialDimensions`.
   """
   @spec dimensions_spec(module()) :: map()
   def dimensions_spec(schema) do
@@ -141,7 +142,16 @@ defmodule Ecto.Druid.Schema.Spec do
         Map.merge(%{"type" => dim.type, "name" => dim.column}, dim.extra)
       end
 
-    %{"dimensions" => dimensions}
+    spatial_dimensions =
+      for dim <- druid!(schema, :spatial_dimensions) do
+        put_present(%{"dimName" => dim.column}, "dims", dim.dims)
+      end
+
+    put_present(
+      %{"dimensions" => dimensions},
+      "spatialDimensions",
+      empty_to_nil(spatial_dimensions)
+    )
   end
 
   @doc """
