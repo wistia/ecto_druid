@@ -50,6 +50,42 @@ defmodule Ecto.Druid.SchemaTest do
            }
   end
 
+  describe "spatial dimensions" do
+    defmodule Places do
+      use Ecto.Druid.Schema
+
+      @primary_key false
+      schema "places" do
+        timestamp :time
+        dimension :city, :string
+        spatial_dimension :coordinates, dims: ["latitude", :longitude]
+        spatial_dimension :location, source: :loc
+      end
+    end
+
+    test "define string fields" do
+      assert Places.__schema__(:fields) == [:time, :city, :coordinates, :location]
+      assert Places.__schema__(:type, :coordinates) == :string
+      assert Places.__schema__(:field_source, :location) == :loc
+    end
+
+    test "dimensions_spec/1 lists them as spatialDimensions" do
+      assert Spec.dimensions_spec(Places) == %{
+               "dimensions" => [%{"type" => "string", "name" => "city"}],
+               "spatialDimensions" => [
+                 %{"dimName" => "coordinates", "dims" => ["latitude", "longitude"]},
+                 %{"dimName" => "loc"}
+               ]
+             }
+
+      assert Spec.data_schema(Places)["dimensionsSpec"] == Spec.dimensions_spec(Places)
+    end
+
+    test "dimensions_spec/1 leaves out spatialDimensions without any" do
+      refute Map.has_key?(Spec.dimensions_spec(PageViews), "spatialDimensions")
+    end
+  end
+
   test "transforms/1 copies renamed input fields, quoting their names" do
     # referrer reads its own name, so it needs no transform
     assert Spec.transforms(PageViews) == [
@@ -400,6 +436,16 @@ defmodule Ecto.Druid.SchemaTest do
             {"projection :p, aggregate: [n: :total]", ~r/unknown aggregation n: :total/}
           ] do
         assert_raise ArgumentError, message, fn -> compile(base <> projection) end
+      end
+    end
+
+    test "a spatial dimension with bad options" do
+      assert_raise ArgumentError, ~r/\.c: :dims must be a non-empty list/, fn ->
+        compile("spatial_dimension :c, dims: []")
+      end
+
+      assert_raise ArgumentError, ~r/\.c: unknown spatial dimension options \[:dim\]/, fn ->
+        compile(~s(spatial_dimension :c, dim: ["x"]))
       end
     end
 

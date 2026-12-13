@@ -6,6 +6,8 @@ schema_dsl = [
   dimension: 3,
   metric: 2,
   metric: 3,
+  spatial_dimension: 1,
+  spatial_dimension: 2,
   projection: 2
 ]
 

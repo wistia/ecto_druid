@@ -54,6 +54,14 @@ end
 directly; for dimensions it generates a `transformSpec` transform, because
 Druid dimensions can only read the input field of their own name.
 
+`spatial_dimension/2` builds a
+[spatial dimension](https://druid.apache.org/docs/latest/querying/geo) from
+coordinate input fields, which native spatial filters can match by area:
+
+```elixir
+spatial_dimension :coordinates, dims: ["latitude", "longitude"]
+```
+
 The same schema is used for [queries](querying.md). Add
 `import_deps: [:ecto_druid]` to your `.formatter.exs` to write the schema
 macros without parentheses.

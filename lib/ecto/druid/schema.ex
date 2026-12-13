@@ -22,11 +22,14 @@ defmodule Ecto.Druid.Schema do
         end
       end
 
-  `timestamp/2`, `dimension/3` and `metric/3` each define a normal Ecto
-  field, so the schema is queried like any other. They also record how the
-  column is ingested, which `__druid__/1` returns and the spec builders in
+  `timestamp/2`, `dimension/3`, `spatial_dimension/2` and `metric/3` each
+  define a normal Ecto field, so the schema is queried like any other. They
+  also record how the column is ingested, which `__druid__/1` returns and the spec builders in
   `Ecto.Druid.Schema.Spec` use. Fields defined with plain `field/3` are
   queryable but left out of generated specs.
+
+  `spatial_dimension/2` defines a field for a spatial dimension, which the
+  generated `dimensionsSpec` lists under `spatialDimensions`.
 
   `projection/2` declares a pre-aggregated summary that Druid builds into
   each segment and uses for queries it can answer. It defines no field.
@@ -82,12 +85,15 @@ defmodule Ecto.Druid.Schema do
           dimension: 3,
           metric: 2,
           metric: 3,
+          spatial_dimension: 1,
+          spatial_dimension: 2,
           projection: 2
         ]
 
       Module.register_attribute(__MODULE__, :druid_timestamp, accumulate: true)
       Module.register_attribute(__MODULE__, :druid_dimensions, accumulate: true)
       Module.register_attribute(__MODULE__, :druid_metrics, accumulate: true)
+      Module.register_attribute(__MODULE__, :druid_spatial_dimensions, accumulate: true)
       Module.register_attribute(__MODULE__, :druid_projections, accumulate: true)
 
       @before_compile Ecto.Druid.Schema
@@ -150,6 +156,37 @@ defmodule Ecto.Druid.Schema do
                           ecto_opts,
                           druid_opts
                         )
+    end
+  end
+
+  @doc """
+  Defines a field that is ingested as a
+  [spatial dimension](https://druid.apache.org/docs/latest/querying/geo):
+  coordinates built from input fields, which native spatial filters can
+  match by area. Druid stores it as a string of the coordinates joined by
+  commas, which the field loads.
+
+      spatial_dimension :coordinates, dims: ["latitude", "longitude"]
+
+  The input fields don't need to be dimensions themselves.
+
+  ## Options
+
+    * `:dims` - The input fields holding the coordinates, in the order spatial
+      filters give them. Leave it out when the input field named after the
+      column already holds an array of coordinates.
+  """
+  defmacro spatial_dimension(name, opts \\ []) do
+    quote bind_quoted: [name: name, opts: opts] do
+      {ecto_opts, druid_opts} = Ecto.Druid.Schema.__split_opts__(opts)
+      Ecto.Schema.field(name, :string, ecto_opts)
+
+      @druid_spatial_dimensions Ecto.Druid.Schema.__spatial_dimension__(
+                                  __MODULE__,
+                                  name,
+                                  ecto_opts,
+                                  druid_opts
+                                )
     end
   end
 
@@ -271,6 +308,9 @@ defmodule Ecto.Druid.Schema do
     dimensions = env.module |> Module.get_attribute(:druid_dimensions) |> Enum.reverse()
     metrics = env.module |> Module.get_attribute(:druid_metrics) |> Enum.reverse()
 
+    spatial_dimensions =
+      env.module |> Module.get_attribute(:druid_spatial_dimensions) |> Enum.reverse()
+
     projections =
       env.module
       |> Module.get_attribute(:druid_projections)
@@ -284,6 +324,7 @@ defmodule Ecto.Druid.Schema do
       def __druid__(:timestamp), do: unquote(Macro.escape(timestamp))
       def __druid__(:dimensions), do: unquote(Macro.escape(dimensions))
       def __druid__(:metrics), do: unquote(Macro.escape(metrics))
+      def __druid__(:spatial_dimensions), do: unquote(Macro.escape(spatial_dimensions))
       def __druid__(:projections), do: unquote(Macro.escape(projections))
     end
   end
@@ -333,6 +374,28 @@ defmodule Ecto.Druid.Schema do
   defp dimension_type({:array, :string}, true), do: "string"
   defp dimension_type({:array, _}, _), do: "auto"
   defp dimension_type(_type, _), do: nil
+
+  @doc false
+  def __spatial_dimension__(module, name, ecto_opts, opts) do
+    {dims, opts} = Keyword.pop(opts, :dims)
+
+    if opts != [] do
+      raise ArgumentError,
+            "#{inspect(module)}.#{name}: unknown spatial dimension options " <>
+              "#{inspect(Keyword.keys(opts))}. Only :dims is supported"
+    end
+
+    unless is_nil(dims) or (is_list(dims) and dims != []) do
+      raise ArgumentError,
+            "#{inspect(module)}.#{name}: :dims must be a non-empty list of input fields"
+    end
+
+    %{
+      name: name,
+      column: column(name, ecto_opts),
+      dims: if(dims, do: Enum.map(dims, &to_string/1))
+    }
+  end
 
   @doc false
   def __metric__(module, name, type, ecto_opts, opts) do
