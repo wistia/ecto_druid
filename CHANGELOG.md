@@ -8,6 +8,11 @@
   `Ecto.Druid.Schema.Spec.dimensions_spec/1` and `data_schema/2` add to the
   `dimensionsSpec` as `spatialDimensions`.
 
+### Fixed
+
+- The README's guide links point to HexDocs, so they work on the Hex package
+  page too.
+
 ## 0.6.0 (2026-11-22)
 
 Targets Apache Druid 38 (up from 28). See [Upgrading](guides/upgrading.md)
